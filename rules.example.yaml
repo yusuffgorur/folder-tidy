@@ -1,0 +1,18 @@
+images:
+  - .jpg
+  - .jpeg
+  - .png
+  - .webp
+documents:
+  - .pdf
+  - .docx
+  - .md
+  - .txt
+spreadsheets:
+  - .csv
+  - .xlsx
+code:
+  - .py
+  - .js
+  - .ts
+  - .json

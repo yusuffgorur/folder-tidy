@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.folder_tidy_log.json

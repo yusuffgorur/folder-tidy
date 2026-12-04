@@ -49,48 +49,48 @@ def main(argv: list[str] | None = None) -> int:
     target = args.path.resolve()
 
     if not target.exists() or not target.is_dir():
-        print(f"Directory not found: {target}", file=sys.stderr)
+        print(f"Klasör bulunamadı: {target}", file=sys.stderr)
         return 1
 
     if args.command == "sort":
         actions = plan_organization(target, rules_path=args.rules, by_date=args.by_date)
         if not actions:
-            print("No files to move.")
+            print("Taşınacak dosya bulunamadı.")
             return 0
         apply_organization(target, actions, dry_run=args.dry_run)
         rows = [
             [a.source.name, str(a.destination.relative_to(target)), a.category]
             for a in actions
         ]
-        print(tabulate(rows, headers=["File", "Destination", "Category"], tablefmt="simple"))
+        print(tabulate(rows, headers=["Dosya", "Hedef", "Kategori"], tablefmt="simple"))
         if args.dry_run:
-            print(f"\nDry run: {len(actions)} file(s) would be moved.")
+            print(f"\nÖnizleme: {len(actions)} dosya taşınacak.")
         else:
-            print(f"\nMoved {len(actions)} file(s).")
+            print(f"\n{len(actions)} dosya taşındı.")
         return 0
 
     if args.command == "undo":
         count = undo_last(target)
-        print(f"Restored {count} file(s).")
+        print(f"{count} dosya geri yüklendi.")
         return 0
 
     if args.command == "dedupe":
         groups = find_duplicates(target, recursive=not args.no_recursive)
         if not groups:
-            print("No duplicate files found.")
+            print("Kopya dosya bulunamadı.")
             return 0
         rows = []
         for idx, group in enumerate(groups, start=1):
             size = format_bytes(group[0].stat().st_size)
             for pos, path in enumerate(group):
-                status = "keep" if pos == 0 else "duplicate"
+                status = "korunacak" if pos == 0 else "kopya"
                 rows.append([idx, status, size, str(path.relative_to(target))])
-        print(tabulate(rows, headers=["Group", "Status", "Size", "Path"], tablefmt="simple"))
+        print(tabulate(rows, headers=["Grup", "Durum", "Boyut", "Yol"], tablefmt="simple"))
 
         if args.delete or args.quarantine:
             count, freed = clean_duplicates(groups, delete=args.delete, quarantine_dir=args.quarantine)
-            action_word = "Deleted" if args.delete else "Quarantined"
-            print(f"\n{action_word} {count} duplicate(s), reclaimed {format_bytes(freed)}.")
+            action_word = "silindi" if args.delete else "karantinaya taşındı"
+            print(f"\n{count} kopya dosya {action_word}, kazanılan alan: {format_bytes(freed)}.")
         return 0
 
     if args.command == "stats":
@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             [cat, info["count"], format_bytes(info["bytes"])]
             for cat, info in summary.items()
         ]
-        print(tabulate(rows, headers=["Category", "Files", "Size"], tablefmt="simple"))
+        print(tabulate(rows, headers=["Kategori", "Dosya Sayısı", "Boyut"], tablefmt="simple"))
         return 0
 
     return 0
